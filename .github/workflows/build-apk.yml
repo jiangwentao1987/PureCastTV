@@ -11,7 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unpack PureCastTV source
-        run: unzip -o PureCastTV.zip
+        run: |
+          python3 -c "import zipfile, pathlib
+          with zipfile.ZipFile('PureCastTV.zip') as z:
+              for n in z.namelist():
+                  if n.endswith(('/', '\\\\')): continue
+                  p = pathlib.Path(n.replace('\\\\', '/'))
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(z.read(n))"
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
